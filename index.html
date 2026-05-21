@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>El cuartito de Mor</title>
+  <style>
+    :root {
+      --pink-1: #fff0f7;
+      --pink-2: #ffd1e5;
+      --pink-3: #ff9cc7;
+      --pink-4: #f25fa1;
+      --rose: #c93977;
+      --ink: #462136;
+      --violet: #7f5aa8;
+      --mint: #79d7ba;
+      --cream: #fff8df;
+      --shadow: rgba(93, 29, 68, .26);
+      --pixel: 4px;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      background:
+        linear-gradient(180deg, #ffe4f1 0%, #fff6fb 48%, #eaf8ff 100%);
+      color: var(--ink);
+    }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: max(14px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
+    }
+
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .22) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(180deg, #ffe0ef 0%, #fff7fb 54%, #eaf8ff 100%);
+      transition: opacity .28s ease;
+    }
+
+    .intro-screen.entering {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-screen[hidden] {
+      display: none;
+    }
+
+    .intro-card {
+      width: min(100%, 430px);
+      display: grid;
+      justify-items: center;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .intro-card p {
+      margin: 0;
+      max-width: 22rem;
+      font-size: clamp(1.18rem, 6.3vw, 1.9rem);
+      line-height: 1.12;
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, .7);
+    }
+
+    .door-button {
+      position: relative;
+      width: min(68vw, 210px);
+      aspect-ratio: 7 / 10;
+      border: 4px solid #5f2948;
+      border-radius: 8px 8px 4px 4px;
+      padding: 0;
+      background:
+        linear-gradient(180deg, #6f477e, #41263f);
+      box-shadow:
+        0 14px 0 rgba(91, 44, 70, .18),
+        0 20px 36px rgba(93, 29, 68, .22);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      overflow: hidden;
+    }
+
+    .door-button::before,
+    .door-button::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .18) 0 10%, transparent 11%),
+        linear-gradient(180deg, #ff9fc4, #c95d92);
+      border: 0 solid #5f2948;
+      transition: transform .72s cubic-bezier(.2, .7, .1, 1);
+      will-change: transform;
+    }
+
+    .door-button::before {
+      left: 0;
+      border-right-width: 3px;
+      transform-origin: left center;
+    }
+
+    .door-button::after {
+      right: 0;
+      border-left-width: 3px;
+      transform-origin: right center;
+    }
+
+    .door-button.open::before {
+      transform: perspective(420px) rotateY(-72deg);
+    }
+
+    .door-button.open::after {
+      transform: perspective(420px) rotateY(72deg);
+    }
+
+    .door-glow {
+      position: absolute;
+      inset: 11% 14%;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255, 246, 165, .9) 0 9%, transparent 10%),
+        linear-gradient(180deg, #8fffe1, #7b65bf 48%, #fff0f7);
+      opacity: .72;
+    }
+
+    .door-sign {
+      position: absolute;
+      left: 50%;
+      top: 17%;
+      z-index: 2;
+      width: 48%;
+      transform: translateX(-50%);
+      border: 3px solid #5f2948;
+      background: #fff8df;
+      color: #c93977;
+      padding: 6px 4px;
+      font-size: .75rem;
+      font-weight: 900;
+    }
+
+    .door-knob {
+      position: absolute;
+      right: 21%;
+      top: 52%;
+      z-index: 3;
+      width: 14px;
+      height: 14px;
+      border: 3px solid #5f2948;
+      background: #fff07c;
+      transform: rotate(45deg);
+      box-shadow: 0 0 12px rgba(255, 240, 124, .8);
+    }
+
+    .door-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 8%;
+      z-index: 3;
+      transform: translateX(-50%);
+      color: #fff8df;
+      font-size: .74rem;
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(73, 31, 55, .65);
+      white-space: nowrap;
+    }
+
+    .app {
+      width: calc(100vw - 24px);
+      max-width: 520px;
+      min-width: 0;
+      min-height: calc(100svh - 28px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+    }
+
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 2px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+    }
+
+    footer {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 7vw, 2rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle,
+    .count {
+      margin: 0;
+      font-size: .78rem;
+      font-weight: 800;
+      color: #7c4164;
+    }
+
+    .count {
+      min-width: max-content;
+      text-align: right;
+    }
+
+    .room-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .room {
+      position: relative;
+      width: calc(100vw - 48px);
+      max-width: 430px;
+      aspect-ratio: 9 / 14;
+      max-height: 76svh;
+      overflow: hidden;
+      border: 4px solid #5f2948;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .25) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(180deg, #ffc9df 0 53%, #f5b0d0 53% 54%, #f6d3c7 54% 100%);
+      box-shadow:
+        0 18px 42px var(--shadow),
+        inset 0 0 0 4px rgba(255, 255, 255, .28);
+      image-rendering: pixelated;
+      isolation: isolate;
+    }
+
+    .room::before {
+      content: "";
+      position: absolute;
+      inset: 54% -12% -16%;
+      z-index: 1;
+      background:
+        linear-gradient(90deg, rgba(123, 71, 92, .18) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(0deg, rgba(123, 71, 92, .18) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(180deg, #f4c2b5, #ffd7ca);
+      transform: perspective(280px) rotateX(48deg);
+      transform-origin: top center;
+      border-top: 4px solid rgba(120, 55, 82, .38);
+    }
+
+    .poster {
+      position: absolute;
+      top: 8%;
+      left: 6%;
+      width: 24%;
+      height: 19%;
+      border: 4px solid #6a2d51;
+      background:
+        linear-gradient(180deg, #fff1a6 0 22%, #ef5796 22% 68%, #7c5cc9 68%);
+      box-shadow: 6px 7px 0 rgba(92, 42, 70, .22);
+      z-index: 2;
+    }
+
+    .poster::before {
+      content: "SC";
+      position: absolute;
+      inset: 12% 14% auto;
+      height: 34%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, .72);
+      color: #af346e;
+      font-size: clamp(.75rem, 4vw, 1rem);
+      font-weight: 900;
+      border: 3px solid rgba(89, 35, 66, .35);
+    }
+
+    .window {
+      position: absolute;
+      top: 7%;
+      right: 6%;
+      width: 28%;
+      height: 18%;
+      border: 4px solid #69314f;
+      background:
+        radial-gradient(circle at 58% 38%, #fff7b3 0 8%, transparent 9%),
+        linear-gradient(180deg, #95d9ff 0 50%, #7b65bf 50% 100%);
+      box-shadow: 5px 7px 0 rgba(92, 42, 70, .18);
+      z-index: 2;
+    }
+
+    .window::before,
+    .window::after {
+      content: "";
+      position: absolute;
+      background: #69314f;
+    }
+
+    .window::before {
+      left: 48%;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+
+    .window::after {
+      left: 0;
+      right: 0;
+      top: 48%;
+      height: 4px;
+    }
+
+    .shelf {
+      position: absolute;
+      top: 31%;
+      left: 8%;
+      width: 84%;
+      height: 4%;
+      border: 4px solid #69314f;
+      background: #c56b91;
+      box-shadow: 0 8px 0 rgba(92, 42, 70, .18);
+      z-index: 3;
+    }
+
+    .book {
+      position: absolute;
+      top: 23.2%;
+      left: 46%;
+      width: 17%;
+      height: 8%;
+      transform: rotate(8deg);
+      z-index: 3;
+      filter: drop-shadow(0 7px 0 rgba(92, 42, 70, .18));
+    }
+
+    .book::before,
+    .book::after {
+      content: "";
+      position: absolute;
+      top: 8%;
+      width: 52%;
+      height: 78%;
+      border: 3px solid #53315f;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .45) 0 12%, transparent 13%),
+        linear-gradient(180deg, #67d9e2, #368cc6);
+    }
+
+    .book::before {
+      left: 0;
+      transform: skewY(-9deg);
+      border-radius: 5px 2px 2px 6px;
+    }
+
+    .book::after {
+      right: 0;
+      transform: skewY(9deg);
+      border-radius: 2px 5px 6px 2px;
+    }
+
+    .book-mark {
+      position: absolute;
+      left: 48%;
+      top: 9%;
+      width: 6%;
+      height: 75%;
+      background: #fff6a5;
+      border-left: 2px solid #53315f;
+      border-right: 2px solid #53315f;
+      z-index: 2;
+    }
+
+    .book-sparkle {
+      position: absolute;
+      right: -5%;
+      top: -18%;
+      width: 16%;
+      aspect-ratio: 1;
+      background: #fff6a5;
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+      filter: drop-shadow(0 0 5px rgba(255, 246, 165, .9));
+      animation: floatMagic 2.4s infinite steps(3);
+    }
+
+    .yuumi {
+      position: absolute;
+      top: 21.5%;
+      left: 33%;
+      width: 15%;
+      height: 10.5%;
+      background:
+        linear-gradient(180deg, #efe1ff 0 36%, #d0b7ff 37% 100%);
+      border: 4px solid #69314f;
+      border-radius: 9px 9px 14px 14px;
+      box-shadow:
+        inset 0 -8px 0 #a989e3,
+        0 0 0 3px rgba(255, 246, 165, .28);
+      z-index: 4;
+    }
+
+    .yuumi::before,
+    .yuumi::after {
+      content: "";
+      position: absolute;
+      top: -42%;
+      width: 35%;
+      height: 48%;
+      background: #d8c8ff;
+      border: 4px solid #69314f;
+      border-bottom: 0;
+      border-radius: 7px 7px 0 0;
+    }
+
+    .yuumi::before {
+      left: -12%;
+      transform: skewX(-14deg);
+    }
+
+    .yuumi::after {
+      right: -12%;
+      transform: skewX(14deg);
+    }
+
+    .yuumi-face {
+      position: absolute;
+      left: 27%;
+      top: 36%;
+      width: 8%;
+      height: 8%;
+      background: #3e254c;
+      box-shadow: 20px 0 0 #3e254c, 10px 11px 0 #ef5796;
+    }
+
+    .yuumi-face::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: -9px;
+      width: 5px;
+      height: 5px;
+      background: #fff6a5;
+      box-shadow:
+        -13px -1px 0 #fff6a5,
+        15px 1px 0 #fff6a5;
+    }
+
+    .yuumi-tail {
+      position: absolute;
+      right: -34%;
+      bottom: -4%;
+      width: 48%;
+      height: 48%;
+      border: 4px solid #69314f;
+      border-left: 0;
+      border-top: 0;
+      border-radius: 0 0 18px 0;
+      transform: rotate(-14deg);
+      background: transparent;
+    }
+
+    .wand {
+      position: absolute;
+      top: 22%;
+      right: 20%;
+      width: 7%;
+      height: 13%;
+      transform: rotate(-24deg);
+      z-index: 13;
+    }
+
+    .wand-sparkles {
+      position: absolute;
+      top: 18%;
+      right: 13%;
+      width: 18%;
+      height: 12%;
+      z-index: 14;
+      pointer-events: none;
+    }
+
+    .wand-sparkles span {
+      position: absolute;
+      width: 16%;
+      aspect-ratio: 1;
+      background: #8fffe1;
+      border: 2px solid rgba(75, 40, 76, .7);
+      transform: rotate(45deg);
+      box-shadow: 0 0 8px rgba(143, 255, 225, .9);
+      animation: floatMagic 2.1s infinite steps(3);
+    }
+
+    .wand-sparkles span:nth-child(1) {
+      left: 5%;
+      top: 44%;
+    }
+
+    .wand-sparkles span:nth-child(2) {
+      left: 42%;
+      top: 5%;
+      width: 12%;
+      background: #fff6a5;
+      animation-delay: .25s;
+    }
+
+    .wand-sparkles span:nth-child(3) {
+      right: 7%;
+      top: 50%;
+      width: 10%;
+      background: #ffb6d8;
+      animation-delay: .45s;
+    }
+
+    .wand::before {
+      content: "";
+      position: absolute;
+      left: 42%;
+      top: 21%;
+      width: 18%;
+      height: 78%;
+      background: #7f5aa8;
+      border: 2px solid #4b284c;
+    }
+
+    .wand::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 13%;
+      width: 72%;
+      aspect-ratio: 1;
+      background: #fff07c;
+      clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 92%, 50% 71%, 21% 92%, 32% 57%, 2% 35%, 39% 35%);
+      filter: drop-shadow(0 0 4px rgba(255, 240, 124, .8));
+    }
+
+    @keyframes floatMagic {
+      0%, 100% { transform: translateY(0) rotate(45deg); opacity: .95; }
+      50% { transform: translateY(-5px) rotate(45deg); opacity: .58; }
+    }
+
+    .desk {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 58%;
+      height: 18%;
+      border: 4px solid #60304d;
+      background:
+        linear-gradient(90deg, transparent 0 9%, #8f4a6d 9% 17%, transparent 17% 83%, #8f4a6d 83% 91%, transparent 91%),
+        linear-gradient(180deg, transparent 0 52%, #60304d 52% 60%, transparent 60%),
+        linear-gradient(180deg, #ff9fc4 0 24%, #d16f99 24% 100%);
+      box-shadow: 0 12px 0 rgba(91, 44, 70, .2);
+      z-index: 8;
+      display: block;
+      opacity: 1;
+      transform: translateZ(0);
+    }
+
+    .desk::before,
+    .desk::after {
+      content: none;
+    }
+
+    .desk-leg {
+      position: absolute;
+      top: 72%;
+      width: 7%;
+      height: 10%;
+      background: #8f4a6d;
+      border: 4px solid #60304d;
+      border-top: 0;
+      z-index: 7;
+      box-shadow: 0 5px 0 rgba(91, 44, 70, .15);
+    }
+
+    .desk-leg.left {
+      left: 13%;
+    }
+
+    .desk-leg.right {
+      right: 13%;
+    }
+
+    .monitor {
+      position: absolute;
+      left: 28%;
+      top: 36%;
+      width: 44%;
+      height: 23%;
+      border: 5px solid #37233b;
+      background:
+        radial-gradient(circle at 72% 22%, rgba(255, 255, 255, .88) 0 4%, transparent 5%),
+        linear-gradient(135deg, #2d2451 0, #513a88 44%, #f76fac 100%);
+      box-shadow:
+        inset 0 0 0 5px #1f1933,
+        0 8px 0 rgba(68, 32, 58, .26);
+      z-index: 10;
+    }
+
+    .monitor::before {
+      content: "";
+      position: absolute;
+      left: 45%;
+      bottom: -30%;
+      width: 11%;
+      height: 28%;
+      background: #37233b;
+    }
+
+    .monitor::after {
+      content: "MOR";
+      position: absolute;
+      left: 31%;
+      bottom: -41%;
+      width: 38%;
+      height: 12%;
+      display: grid;
+      place-items: center;
+      background: #37233b;
+      color: #ffd1e5;
+      font-size: .58rem;
+      font-weight: 900;
+    }
+
+    .screen-heart {
+      position: absolute;
+      inset: 34% auto auto 44%;
+      width: 12%;
+      aspect-ratio: 1;
+      background: #ffbdd7;
+      transform: rotate(45deg);
+      box-shadow: 0 0 14px rgba(255, 189, 215, .9);
+    }
+
+    .screen-heart::before,
+    .screen-heart::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .screen-heart::before {
+      left: -50%;
+    }
+
+    .screen-heart::after {
+      top: -50%;
+    }
+
+    .pc {
+      position: absolute;
+      right: 5%;
+      top: 43%;
+      width: 15%;
+      height: 31%;
+      border: 4px solid #34243a;
+      background:
+        linear-gradient(90deg, #33284a 0 12%, transparent 12% 88%, #33284a 88%),
+        linear-gradient(180deg, #674f91, #312948);
+      z-index: 10;
+      box-shadow: 0 8px 0 rgba(68, 32, 58, .25);
+    }
+
+    .pc::before {
+      content: "";
+      position: absolute;
+      left: 24%;
+      top: 13%;
+      width: 52%;
+      aspect-ratio: 1;
+      border: 3px solid #8fffe1;
+      background: #f384bd;
+      box-shadow:
+        0 0 10px #8fffe1,
+        0 48px 0 -4px #f7e76d,
+        0 48px 8px -2px rgba(247, 231, 109, .8);
+    }
+
+    .keyboard {
+      position: absolute;
+      left: 30%;
+      top: 63%;
+      width: 38%;
+      height: 7%;
+      border: 4px solid #60304d;
+      background:
+        repeating-linear-gradient(90deg, #fff7fb 0 9%, #ffc8df 9% 12%),
+        #fff7fb;
+      z-index: 11;
+      box-shadow: 0 5px 0 rgba(91, 44, 70, .18);
+    }
+
+    .mouse {
+      position: absolute;
+      right: 21.5%;
+      top: 63.2%;
+      width: 10%;
+      height: 7%;
+      border: 4px solid #60304d;
+      border-radius: 48% 48% 42% 42%;
+      background: linear-gradient(180deg, #fff7fb, #ffbdd7);
+      z-index: 11;
+    }
+
+    .mouse::before {
+      content: "";
+      position: absolute;
+      left: 48%;
+      top: 0;
+      bottom: 52%;
+      width: 3px;
+      background: #60304d;
+    }
+
+    .chair {
+      position: absolute;
+      left: 30%;
+      top: 76%;
+      width: 40%;
+      height: 18%;
+      z-index: 7;
+      background:
+        linear-gradient(90deg, transparent 0 41%, #60304d 41% 59%, transparent 59%),
+        linear-gradient(180deg, transparent 0 45%, #ec6ca5 45% 70%, transparent 70%),
+        linear-gradient(180deg, #ff80b8 0 42%, #d95793 42% 100%);
+      border: 4px solid #60304d;
+      border-radius: 8px 8px 4px 4px;
+      box-shadow:
+        inset 0 -10px 0 rgba(119, 47, 87, .2),
+        0 25px 0 -10px #60304d,
+        -28px 34px 0 -16px #60304d,
+        28px 34px 0 -16px #60304d;
+      display: block;
+      opacity: 1;
+      transform: translateZ(0);
+    }
+
+    .chair::before {
+      content: "";
+      position: absolute;
+      left: 24%;
+      top: 9%;
+      width: 52%;
+      height: 26%;
+      border-radius: 0 0 8px 8px;
+      background: rgba(255, 255, 255, .24);
+    }
+
+    .chair::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      top: 50%;
+      width: 76%;
+      height: 26%;
+      border: 4px solid #60304d;
+      border-radius: 6px;
+      background: #ec6ca5;
+    }
+
+    .tulips {
+      position: absolute;
+      left: 8%;
+      top: 45%;
+      width: 18%;
+      height: 28%;
+      z-index: 15;
+    }
+
+    .vase {
+      position: absolute;
+      left: 18%;
+      bottom: 0;
+      width: 64%;
+      height: 31%;
+      border: 4px solid #60304d;
+      background: linear-gradient(180deg, #a8f0dc, #67c9ad);
+      clip-path: polygon(18% 0, 82% 0, 70% 100%, 30% 100%);
+    }
+
+    .stem {
+      position: absolute;
+      bottom: 28%;
+      width: 5%;
+      height: 48%;
+      background: #2f9b6e;
+      transform-origin: bottom center;
+    }
+
+    .stem.one {
+      left: 28%;
+      transform: rotate(-13deg);
+    }
+
+    .stem.two {
+      left: 48%;
+      height: 58%;
+    }
+
+    .stem.three {
+      left: 67%;
+      transform: rotate(12deg);
+    }
+
+    .flower {
+      position: absolute;
+      width: 30%;
+      aspect-ratio: 1;
+      background: #ff5f9d;
+      border: 3px solid #60304d;
+      clip-path: polygon(10% 10%, 35% 22%, 50% 0, 65% 22%, 90% 10%, 82% 100%, 18% 100%);
+    }
+
+    .flower.one {
+      left: 11%;
+      top: 18%;
+      transform: rotate(-12deg);
+    }
+
+    .flower.two {
+      left: 34%;
+      top: 2%;
+      background: #ffd1e5;
+    }
+
+    .flower.three {
+      left: 57%;
+      top: 20%;
+      transform: rotate(12deg);
+      background: #ff7db2;
+    }
+
+    .rug {
+      position: absolute;
+      left: 18%;
+      bottom: 4%;
+      width: 64%;
+      height: 13%;
+      border: 4px solid rgba(96, 48, 77, .85);
+      border-radius: 50%;
+      background:
+        repeating-linear-gradient(90deg, #ff9fc4 0 12px, #fff0f7 12px 24px);
+      z-index: 2;
+      opacity: .9;
+    }
+
+    .hotspot {
+      position: absolute;
+      z-index: 20;
+      border: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, .01);
+      cursor: pointer;
+      border-radius: 10px;
+      touch-action: manipulation;
+    }
+
+    .hotspot::after {
+      content: "";
+      position: absolute;
+      right: 8%;
+      top: 8%;
+      width: 12px;
+      height: 12px;
+      background: #fff7a4;
+      border: 2px solid rgba(94, 41, 70, .72);
+      box-shadow: 0 0 0 3px rgba(255, 247, 164, .24), 0 0 18px #fff7a4;
+      transform: rotate(45deg);
+      animation: twinkle 1.8s infinite steps(2);
+    }
+
+    .hotspot:focus-visible {
+      outline: 3px solid #fff7a4;
+      outline-offset: 2px;
+    }
+
+    .hotspot.opened::after {
+      background: #a8f0dc;
+      box-shadow: 0 0 0 3px rgba(168, 240, 220, .2), 0 0 16px #a8f0dc;
+    }
+
+    .room-final-letter {
+      position: absolute;
+      right: 5%;
+      bottom: 4%;
+      z-index: 24;
+      display: none;
+      width: 21%;
+      aspect-ratio: 5 / 3.5;
+      border: 3px solid #5f2948;
+      border-radius: 6px;
+      background:
+        linear-gradient(135deg, transparent 0 49%, rgba(95, 41, 72, .22) 50%, transparent 51%),
+        linear-gradient(45deg, transparent 0 49%, rgba(95, 41, 72, .16) 50%, transparent 51%),
+        linear-gradient(180deg, #fff8df, #ffdce9);
+      box-shadow: 0 8px 0 rgba(91, 44, 70, .18), 0 0 16px rgba(255, 246, 165, .52);
+      color: #a92764;
+      cursor: pointer;
+      font-size: clamp(.56rem, 2.6vw, .76rem);
+      font-weight: 900;
+    }
+
+    .room-final-letter.show {
+      display: grid;
+      place-items: center;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1) rotate(45deg); opacity: .95; }
+      50% { transform: scale(.75) rotate(45deg); opacity: .55; }
+    }
+
+    .hs-monitor { left: 26%; top: 34%; width: 48%; height: 27%; }
+    .hs-keyboard { left: 27%; top: 61%; width: 43%; height: 11%; }
+    .hs-mouse { right: 19%; top: 61%; width: 15%; height: 11%; }
+    .hs-chair { left: 25%; top: 73%; width: 50%; height: 24%; }
+    .hs-pc { right: 2%; top: 41%; width: 20%; height: 35%; }
+    .hs-tulips { left: 5%; top: 42%; width: 25%; height: 35%; }
+    .hs-poster { left: 4%; top: 6%; width: 29%; height: 24%; }
+    .hs-yuumi { left: 32%; top: 19%; width: 22%; height: 16%; }
+    .hs-wand { right: 12%; top: 18%; width: 20%; height: 20%; }
+
+    .hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+      padding: 8px 10px;
+      border: 3px solid #60304d;
+      border-radius: 8px;
+      background: rgba(255, 248, 253, .8);
+      box-shadow: 0 5px 0 rgba(91, 44, 70, .15);
+      font-size: .78rem;
+      font-weight: 900;
+    }
+
+    .hint-dot {
+      width: 12px;
+      height: 12px;
+      background: #fff7a4;
+      border: 2px solid #60304d;
+      transform: rotate(45deg);
+      flex: 0 0 auto;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: end center;
+      padding: 18px 12px max(18px, env(safe-area-inset-bottom));
+      background: rgba(47, 20, 38, .38);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal.show {
+      display: grid;
+    }
+
+    .card {
+      width: min(100%, 430px);
+      border: 4px solid #5f2948;
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, #fffafd, #ffe1ef);
+      box-shadow: 0 18px 42px rgba(40, 11, 29, .35);
+      padding: 16px;
+      transform: translateY(12px);
+      animation: cardIn .18s ease-out forwards;
+    }
+
+    @keyframes cardIn {
+      to { transform: translateY(0); }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+      color: #a92764;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: clamp(1.06rem, 5.2vw, 1.35rem);
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .close {
+      width: 38px;
+      height: 38px;
+      border: 3px solid #60304d;
+      border-radius: 8px;
+      background: #fff7a4;
+      color: #60304d;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(91, 44, 70, .2);
+    }
+
+    .close:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(91, 44, 70, .2);
+    }
+
+    .secret-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 3px dashed rgba(96, 48, 77, .28);
+      font-size: .8rem;
+      font-weight: 900;
+      color: #86506d;
+    }
+
+    .final-letter-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(47, 20, 38, .24);
+      backdrop-filter: blur(3px);
+      pointer-events: auto;
+    }
+
+    .final-letter-layer.show {
+      display: grid;
+    }
+
+    .final-letter-layer.docked {
+      place-items: end;
+      background: transparent;
+      backdrop-filter: none;
+      pointer-events: none;
+    }
+
+    .final-letter-layer.open {
+      place-items: center;
+      background: rgba(47, 20, 38, .24);
+      backdrop-filter: blur(3px);
+      pointer-events: auto;
+    }
+
+    .final-letter {
+      width: min(78vw, 250px);
+      min-height: 160px;
+      border: 4px solid #5f2948;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, transparent 0 49%, rgba(95, 41, 72, .22) 50%, transparent 51%),
+        linear-gradient(45deg, transparent 0 49%, rgba(95, 41, 72, .16) 50%, transparent 51%),
+        linear-gradient(180deg, #fff8df, #ffdce9);
+      box-shadow: 0 18px 42px rgba(40, 11, 29, .34);
+      color: #a92764;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      pointer-events: auto;
+      animation: letterIn .22s ease-out both;
+    }
+
+    .final-letter-layer.docked .final-letter {
+      width: min(42vw, 170px);
+      min-height: 110px;
+      font-size: 1rem;
+      padding: 14px;
+    }
+
+    .final-letter.open {
+      width: min(100%, 430px);
+      min-height: auto;
+      cursor: default;
+      background: linear-gradient(180deg, #fffafd, #ffe1ef);
+      color: var(--ink);
+      text-align: left;
+      place-items: stretch;
+      gap: 12px;
+    }
+
+    .final-letter p {
+      display: none;
+      margin: 0;
+      font-size: clamp(1.12rem, 5.4vw, 1.42rem);
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .final-letter.open .final-label {
+      display: none;
+    }
+
+    .final-letter.open p {
+      display: block;
+    }
+
+    .final-close {
+      display: none;
+      justify-self: end;
+      width: 38px;
+      height: 38px;
+      border: 3px solid #60304d;
+      border-radius: 8px;
+      background: #fff7a4;
+      color: #60304d;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(91, 44, 70, .2);
+    }
+
+    .final-letter.open .final-close {
+      display: block;
+    }
+
+    @keyframes letterIn {
+      from { transform: translateY(10px) scale(.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 759px) {
+      .room {
+        transform: scale(.94);
+        transform-origin: top left;
+      }
+
+      .room-wrap {
+        justify-items: start;
+        margin-bottom: -34px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-screen,
+      .door-button::before,
+      .door-button::after,
+      .hotspot::after,
+      .book-sparkle,
+      .wand-sparkles span,
+      .final-letter {
+        animation: none;
+        transition: none;
+      }
+    }
+
+    @media (min-width: 760px) {
+      body {
+        padding: 24px;
+      }
+
+      .app {
+        width: min(92vw, 880px);
+        max-width: 880px;
+        min-height: auto;
+        grid-template-columns: 1fr minmax(360px, 430px) 1fr;
+        grid-template-rows: auto auto;
+        align-items: center;
+      }
+
+      header {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+        display: block;
+        align-self: end;
+        padding-right: 22px;
+      }
+
+      .room-wrap {
+        grid-column: 2 / 3;
+        grid-row: 1 / 3;
+      }
+
+      footer {
+        grid-column: 3 / 4;
+        grid-row: 1 / 2;
+        align-self: end;
+        display: block;
+        padding-left: 22px;
+      }
+
+      .count {
+        text-align: left;
+        margin-top: 12px;
+      }
+
+      .hint {
+        margin-top: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="intro-screen" id="introScreen" aria-label="Entrada al cuarto">
+    <div class="intro-card">
+      <p>Queres entrar a tu pieza amor? Cuidado que ahora hay frases en tus cosas jijiji</p>
+      <button class="door-button" id="doorButton" type="button" aria-label="Entrar al cuarto de Mor">
+        <span class="door-glow"></span>
+        <span class="door-sign">MOR</span>
+        <span class="door-knob"></span>
+        <span class="door-hint">Toca para entrar</span>
+      </button>
+    </div>
+  </section>
+
+  <main class="app" aria-label="Cuarto gamer rosa de Mor">
+    <header>
+      <div>
+        <h1>El cuartito de Mor</h1>
+        <p class="subtitle">Tul, toca los brillitos.</p>
+      </div>
+    </header>
+
+    <section class="room-wrap">
+      <div class="room" role="img" aria-label="Habitacion gamer rosa con escritorio, pc, tulipanes y secretos">
+        <div class="poster"></div>
+        <div class="window"></div>
+        <div class="shelf"></div>
+        <div class="book"><span class="book-mark"></span><span class="book-sparkle"></span></div>
+        <div class="yuumi"><span class="yuumi-face"></span><span class="yuumi-tail"></span></div>
+        <div class="wand"></div>
+        <div class="wand-sparkles"><span></span><span></span><span></span></div>
+        <div class="rug"></div>
+        <div class="monitor"><span class="screen-heart"></span></div>
+        <div class="pc"></div>
+        <div class="desk-leg left"></div>
+        <div class="desk-leg right"></div>
+        <div class="desk"></div>
+        <div class="keyboard"></div>
+        <div class="mouse"></div>
+        <div class="chair"></div>
+        <div class="tulips">
+          <span class="stem one"></span>
+          <span class="stem two"></span>
+          <span class="stem three"></span>
+          <span class="flower one"></span>
+          <span class="flower two"></span>
+          <span class="flower three"></span>
+          <span class="vase"></span>
+        </div>
+
+        <button class="hotspot hs-monitor" data-key="monitor" aria-label="Abrir secreto del monitor"></button>
+        <button class="hotspot hs-keyboard" data-key="teclado" aria-label="Abrir secreto del teclado"></button>
+        <button class="hotspot hs-mouse" data-key="mouse" aria-label="Abrir secreto del mouse"></button>
+        <button class="hotspot hs-chair" data-key="silla" aria-label="Abrir secreto de la silla"></button>
+        <button class="hotspot hs-pc" data-key="pc" aria-label="Abrir secreto de la PC"></button>
+        <button class="hotspot hs-tulips" data-key="tulipanes" aria-label="Abrir secreto de los tulipanes"></button>
+        <button class="hotspot hs-poster" data-key="sabrina" aria-label="Abrir secreto del poster de Sabrina"></button>
+        <button class="hotspot hs-yuumi" data-key="yuumi" aria-label="Abrir secreto de mini Yuumi"></button>
+        <button class="hotspot hs-wand" data-key="lulu" aria-label="Abrir secreto de la varita de Lulu"></button>
+        <button class="room-final-letter" id="roomFinalLetter" type="button" aria-label="Releer carta final">tocame</button>
+      </div>
+    </section>
+
+    <footer>
+      <p class="count"><span id="openedCount">0</span>/9 secretos</p>
+      <div class="hint"><span class="hint-dot"></span><span>Hay cartitas escondidas</span></div>
+    </footer>
+  </main>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <article class="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+      <div class="card-top">
+        <h2 id="cardTitle">Secreto</h2>
+        <button class="close" id="close" aria-label="Cerrar carta">X</button>
+      </div>
+      <p id="cardText"></p>
+      <div class="secret-note" id="secretNote">De Igna para Batul, mi Mor.</div>
+    </article>
+  </div>
+
+  <div class="final-letter-layer" id="finalLetterLayer" aria-hidden="true">
+    <button class="final-letter" id="finalLetter" type="button" aria-label="Abrir carta final">
+      <span class="final-label">tocame</span>
+      <p>No me voy a cansar de decirte que sos lo mejor que me paso. Mujer de mi vida, te amo mucho</p>
+      <span class="final-close" id="finalClose" aria-label="Cerrar carta final">X</span>
+    </button>
+  </div>
+
+  <script>
+    const secrets = {
+      monitor: {
+        title: "Monitor",
+        text: "Las veces que te veo son las mismas o mas de las que ves tu monitor, me encantas <3"
+      },
+      teclado: {
+        title: "Teclado",
+        text: "Cada tecla podria escribirte algo lindo, pero ninguna alcanza para decirte cuanto te amo"
+      },
+      mouse: {
+        title: "Mouse",
+        text: "ojala con un click ya me haga spawnear al lado tuyo"
+      },
+      silla: {
+        title: "Silla",
+        text: "Unas ganas de ser la silla asi sentas tu ORT encima mio sisisi"
+      },
+      pc: {
+        title: "PC",
+        text: "Asi como ilumina tu pc, vos iluminas mas mi cabeza con tus pensamientos"
+      },
+      tulipanes: {
+        title: "Tulipanes",
+        text: "Si pudiera mandarte flores cada vez que te extraño. Paraguay estaria lleno de tulipanes"
+      },
+      sabrina: {
+        title: "Poster de Sabrina",
+        text: "Unas ganas de ser este poster asi te veo todas las noches MMMSISI"
+      },
+      yuumi: {
+        title: "Mini Yuumi y su libro",
+        text: "Si fuese esa Yuumi me quedo enganchado a vos toda la vida, curandote los dias feos y acompañandote en todos"
+      },
+      lulu: {
+        title: "Varita de Lulu",
+        text: "No se hacer magia como Lulu, pero vos haces que cualquier dia normal se sienta brillante y medio imposible <3"
+      }
+    };
+
+    const modal = document.querySelector("#modal");
+    const introScreen = document.querySelector("#introScreen");
+    const doorButton = document.querySelector("#doorButton");
+    const cardTitle = document.querySelector("#cardTitle");
+    const cardText = document.querySelector("#cardText");
+    const secretNote = document.querySelector("#secretNote");
+    const closeButton = document.querySelector("#close");
+    const finalLetterLayer = document.querySelector("#finalLetterLayer");
+    const finalLetter = document.querySelector("#finalLetter");
+    const finalClose = document.querySelector("#finalClose");
+    const roomFinalLetter = document.querySelector("#roomFinalLetter");
+    const openedCount = document.querySelector("#openedCount");
+    const hotspots = [...document.querySelectorAll(".hotspot")];
+    const opened = new Set();
+    const combo = [];
+    let showFinalLetterAfterClose = false;
+    let finalLetterUnlocked = false;
+
+    if (location.hash === "#room") {
+      introScreen.hidden = true;
+    }
+
+    function enterRoom() {
+      doorButton.classList.add("open");
+      window.setTimeout(() => {
+        introScreen.classList.add("entering");
+      }, 420);
+      window.setTimeout(() => {
+        introScreen.hidden = true;
+      }, 760);
+    }
+
+    function updateOpenedState() {
+      hotspots.forEach((button) => {
+        button.classList.toggle("opened", opened.has(button.dataset.key));
+      });
+      openedCount.textContent = opened.size;
+    }
+
+    function openSecret(key) {
+      const secret = secrets[key];
+      if (!secret) return;
+
+      const wasComplete = opened.size === hotspots.length;
+      opened.add(key);
+      updateOpenedState();
+      showFinalLetterAfterClose = !wasComplete && opened.size === hotspots.length;
+
+      combo.push(key);
+      if (combo.length > 3) combo.shift();
+
+      const unlockedCombo = combo.join(",") === "tulipanes,monitor,pc";
+      cardTitle.textContent = unlockedCombo ? "Secreto extra" : secret.title;
+      cardText.textContent = unlockedCombo
+        ? "Tul + monitor + PC: aunque estemos lejos, siempre encuentro un caminito para pensarte y querer aparecer al lado tuyo."
+        : secret.text;
+      secretNote.textContent = opened.size === hotspots.length
+        ? "Abriste todo, Mor. Igual todavia me quedan mil cosas lindas para decirte."
+        : "De Igna para Batul, mi Mor.";
+
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+      closeButton.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("show");
+      modal.setAttribute("aria-hidden", "true");
+      if (showFinalLetterAfterClose) {
+        showFinalLetterAfterClose = false;
+        window.setTimeout(showFinalLetter, 180);
+      }
+    }
+
+    function showFinalLetter() {
+      finalLetter.classList.remove("open");
+      finalLetterLayer.classList.remove("open");
+      finalLetterLayer.classList.add("show");
+      finalLetterLayer.setAttribute("aria-hidden", "false");
+      finalLetterUnlocked = true;
+      finalLetter.focus();
+    }
+
+    function openFinalLetter() {
+      finalLetter.classList.add("open");
+      finalLetterLayer.classList.add("open");
+      finalLetter.setAttribute("aria-label", "Carta final abierta");
+    }
+
+    function closeFinalLetter() {
+      const wasOpen = finalLetter.classList.contains("open");
+      if (wasOpen) {
+        roomFinalLetter.classList.add("show");
+      }
+      finalLetterLayer.classList.remove("open");
+      finalLetter.classList.remove("open");
+      finalLetter.setAttribute("aria-label", "Abrir carta final");
+      finalLetterLayer.classList.remove("show", "docked");
+      finalLetterLayer.setAttribute("aria-hidden", "true");
+    }
+
+    hotspots.forEach((button) => {
+      button.addEventListener("click", () => openSecret(button.dataset.key));
+    });
+
+    doorButton.addEventListener("click", enterRoom);
+    closeButton.addEventListener("click", closeModal);
+    finalLetter.addEventListener("click", openFinalLetter);
+    finalClose.addEventListener("click", (event) => {
+      event.stopPropagation();
+      closeFinalLetter();
+    });
+    finalLetterLayer.addEventListener("click", (event) => {
+      if (event.target === finalLetterLayer) closeFinalLetter();
+    });
+    roomFinalLetter.addEventListener("click", () => {
+      showFinalLetter();
+      openFinalLetter();
+    });
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal();
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeModal();
+      if (event.key === "Escape") closeFinalLetter();
+    });
+
+    updateOpenedState();
+  </script>
+</body>
+</html>
